@@ -1,5 +1,6 @@
 package com.bookmarkbox.backend.bookmark;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +18,7 @@ public class BookmarkController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BookmarkResponse create(@RequestBody BookmarkCreateRequest request) {
+    public BookmarkResponse create(@Valid @RequestBody BookmarkCreateRequest request) {
         return bookmarkService.create(request);
     }
 
