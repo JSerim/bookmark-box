@@ -3,6 +3,8 @@ package com.bookmarkbox.backend.bookmark;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/bookmarks")
 public class BookmarkController {
@@ -17,5 +19,10 @@ public class BookmarkController {
     @ResponseStatus(HttpStatus.CREATED)
     public BookmarkResponse create(@RequestBody BookmarkCreateRequest request) {
         return bookmarkService.create(request);
+    }
+
+    @GetMapping
+    public List<BookmarkResponse> findAll() {
+        return bookmarkService.findAll();
     }
 }
