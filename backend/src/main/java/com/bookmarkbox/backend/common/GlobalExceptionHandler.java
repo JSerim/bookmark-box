@@ -27,4 +27,10 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleUnreadable(HttpMessageNotReadableException e) {
         return new ErrorResponse("INVALID_REQUEST_BODY", "요청 본문을 읽을 수 없습니다.", List.of());
     }
+
+    @ExceptionHandler(NotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(NotFoundException e) {
+        return new ErrorResponse("NOT_FOUND", e.getMessage(), List.of());
+    }
 }

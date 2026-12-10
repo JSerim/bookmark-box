@@ -61,6 +61,8 @@ Swagger UI: http://localhost:8080/swagger-ui/index.html
 |---|---|---|
 | POST | `/api/bookmarks` | 북마크 등록 |
 | GET | `/api/bookmarks` | 북마크 목록 조회 |
+| GET | `/api/bookmarks/{id}` | 북마크 1개 조회 (없으면 404) |
+| DELETE | `/api/bookmarks/{id}` | 북마크 삭제 (성공 204, 없으면 404) |
 
 ### 에러 응답 형식
 
@@ -73,6 +75,11 @@ Swagger UI: http://localhost:8080/swagger-ui/index.html
   ]
 }
 ```
+| code | HTTP 상태 | 의미 |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | 입력값 검증 실패 (`errors`에 필드별 사유) |
+| `INVALID_REQUEST_BODY` | 400 | JSON 형식 오류 |
+| `NOT_FOUND` | 404 | 요청한 리소스가 없음 |
 
 ## 참고
 

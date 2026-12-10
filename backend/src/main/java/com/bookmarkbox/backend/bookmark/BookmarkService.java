@@ -1,5 +1,6 @@
 package com.bookmarkbox.backend.bookmark;
 
+import com.bookmarkbox.backend.common.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,5 +27,20 @@ public class BookmarkService {
         return bookmarkRepository.findAll().stream()
                 .map(BookmarkResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public BookmarkResponse findById(Long id) {
+        Bookmark bookmark = bookmarkRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("북마크를 찾을 수 없습니다. id=" + id));
+        return BookmarkResponse.from(bookmark);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        if (!bookmarkRepository.existsById(id)) {
+            throw new NotFoundException("북마크를 찾을 수 없습니다. id=" + id);
+        }
+        bookmarkRepository.deleteById(id);
     }
 }
