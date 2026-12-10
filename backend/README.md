@@ -80,6 +80,7 @@ Swagger UI: http://localhost:8080/swagger-ui/index.html
 | `VALIDATION_ERROR` | 400 | 입력값 검증 실패 (`errors`에 필드별 사유) |
 | `INVALID_REQUEST_BODY` | 400 | JSON 형식 오류 |
 | `NOT_FOUND` | 404 | 요청한 리소스가 없음 |
+| `INVALID_PARAMETER` | 400 | 주소 값의 형식이 올바르지 않음 (`errors`에 해당 파라미터 이름) |
 
 ## 참고
 
