@@ -26,4 +26,15 @@ public class BookmarkController {
     public List<BookmarkResponse> findAll() {
         return bookmarkService.findAll();
     }
+
+    @GetMapping("/{id}")
+    public BookmarkResponse findById(@PathVariable Long id) { // 1번 방식
+        return bookmarkService.findById(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable("id") Long bookmarkId) { // 2번 방식
+        bookmarkService.delete(bookmarkId);
+    }
 }
