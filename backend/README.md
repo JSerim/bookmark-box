@@ -55,6 +55,15 @@ Swagger UI: http://localhost:8080/swagger-ui/index.html
 | `MYSQL_USER` | 애플리케이션이 접속할 계정 |
 | `MYSQL_PASSWORD` | 위 계정의 비밀번호 |
 
+## 테스트
+
+```bash
+./gradlew test
+```
+- `BookmarkControllerTest`: 컨트롤러 계층만 검사합니다. DB 없이 실행됩니다.
+- `BackendApplicationTests`: 애플리케이션 전체를 띄우므로 MySQL이 실행 중이어야 합니다. (`docker compose up -d`)
+- 특정 테스트만 실행: `./gradlew test --tests "*BookmarkControllerTest"`
+
 ## API
 
 | 메서드 | 주소 | 설명 |
