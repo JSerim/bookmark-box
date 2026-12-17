@@ -1,33 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-type Bookmark = {
-  id: number;
-  title: string;
-  url: string;
-  createdAt: string;
-};
+import { SyntheticEvent, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  createBookmark,
+  deleteBookmark,
+  fetchBookmarks,
+} from "../lib/bookmarks-api";
 
 export default function Home() {
-  const [bookmark, setBookmarks] = useState<Bookmark[]>([]);
-  const [error, setError] = useState<string |null>(null);
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
 
-  useEffect(() => {
-    fetch("http://localhost:8080/api/bookmarks")
-      .then((res) => res.json())
-      .then((data) => setBookmarks(data))
-      .catch((e) => setError(String(e)));
-  }, []);
+  const bookmarksQuery = useQuery({
+    queryKey: ["bookmarks"],
+    queryFn: fetchBookmarks,
+  });
 
-  return(
+  const createMutation = useMutation({
+    mutationFn: createBookmark,
+    onSuccess: () => {
+      setTitle("");
+      setUrl("");
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteBookmark,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+    },
+  });
+
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+    e.preventDefault();
+    createMutation.mutate({ title, url });
+  }
+
+  return (
     <main>
       <h1>북마크 보관함</h1>
-      {error && <p>에러: {error}</p>}
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="제목"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <input
+          type="text"
+          placeholder="https://..."
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
+        <button type="submit" disabled={createMutation.isPending}>
+          등록
+        </button>
+      </form>
+      {createMutation.error && <p>에러: {createMutation.error.message}</p>}
+
+      {bookmarksQuery.isPending && <p>불러오는 중...</p>}
+      {bookmarksQuery.error && <p>에러: {bookmarksQuery.error.message}</p>}
+      {deleteMutation.error && <p>에러: {deleteMutation.error.message}</p>}
+
       <ul>
-        {bookmark.map((b) => (
+        {bookmarksQuery.data?.map((b) => (
           <li key={b.id}>
             <a href={b.url}>{b.title}</a>
+            <button
+              onClick={() => deleteMutation.mutate(b.id)}
+              disabled={deleteMutation.isPending}
+            >
+              삭제
+            </button>
           </li>
         ))}
       </ul>

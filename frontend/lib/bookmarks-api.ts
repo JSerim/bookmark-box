@@ -1,0 +1,54 @@
+const API_URL = "http://localhost:8080/api/bookmarks";
+
+export type Bookmark = {
+  id: number;
+  title: string;
+  url: string;
+  createdAt: string;
+};
+
+type ApiError = {
+  code: string;
+  message: string;
+  errors?: { field: string; message: string }[];
+};
+
+async function toErrorMessage(res: Response): Promise<string> {
+  try {
+    const body: ApiError = await res.json();
+    if (body.errors && body.errors.length > 0) {
+      return body.errors.map((e) => `${e.field}: ${e.message}`).join(", ");
+    }
+    return body.message;
+  } catch {
+    return `요청 실패 (${res.status})`;
+  }
+}
+
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (!res.ok) {
+    throw new Error(await toErrorMessage(res));
+  }
+  return res;
+}
+
+export async function fetchBookmarks(): Promise<Bookmark[]> {
+  const res = await request(API_URL);
+  return res.json();
+}
+
+export async function createBookmark(input: {
+  title: string;
+  url: string;
+}): Promise<void> {
+  await request(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteBookmark(id: number): Promise<void> {
+  await request(`${API_URL}/${id}`, { method: "DELETE" });
+}
