@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/api/bookmarks";
+const API_URL = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/bookmarks`;
 
 export type Bookmark = {
   id: number;
