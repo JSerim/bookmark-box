@@ -7,6 +7,7 @@ import {
   deleteBookmark,
   fetchBookmarks,
 } from "../lib/bookmarks-api";
+import BookmarkItem from "./bookmark-item";
 
 export default function Home() {
   const queryClient = useQueryClient();
@@ -41,6 +42,7 @@ export default function Home() {
 
   return (
     <main>
+      
       <h1>북마크 보관함</h1>
 
       <form onSubmit={handleSubmit}>
@@ -68,17 +70,15 @@ export default function Home() {
 
       <ul>
         {bookmarksQuery.data?.map((b) => (
-          <li key={b.id}>
-            <a href={b.url}>{b.title}</a>
-            <button
-              onClick={() => deleteMutation.mutate(b.id)}
-              disabled={deleteMutation.isPending}
-            >
-              삭제
-            </button>
-          </li>
+          <BookmarkItem
+            key={b.id}
+            bookmark={b}
+            onDelete={(id) => deleteMutation.mutate(id)}
+            isDeleting={deleteMutation.isPending}
+          />
         ))}
       </ul>
+
     </main>
   );
 }

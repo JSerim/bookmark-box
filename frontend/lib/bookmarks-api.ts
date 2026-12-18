@@ -49,6 +49,21 @@ export async function createBookmark(input: {
   });
 }
 
+export async function updateBookmark(
+  id: number,
+  input: { 
+    title: string; 
+    url: string;
+  },
+): Promise<Bookmark> {
+  const res = await request(`${API_URL}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  return res.json();
+}
+
 export async function deleteBookmark(id: number): Promise<void> {
   await request(`${API_URL}/${id}`, { method: "DELETE" });
 }
