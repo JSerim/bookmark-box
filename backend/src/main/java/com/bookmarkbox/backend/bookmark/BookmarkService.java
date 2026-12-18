@@ -43,4 +43,12 @@ public class BookmarkService {
         }
         bookmarkRepository.deleteById(id);
     }
+
+    @Transactional
+    public BookmarkResponse update(Long id, BookmarkUpdateRequest request) {
+        Bookmark bookmark = bookmarkRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("북마크를 찾을 수 없습니다. id=" + id));
+        bookmark.update(request.title(), request.url());
+        return BookmarkResponse.from(bookmark);
+    }
 }

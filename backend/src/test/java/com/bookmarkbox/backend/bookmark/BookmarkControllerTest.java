@@ -24,6 +24,9 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+
 @WebMvcTest(BookmarkController.class)
 class BookmarkControllerTest {
 
@@ -129,5 +132,43 @@ class BookmarkControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
                 .andExpect(jsonPath("$.errors[0].field").value("id"));
+    }
+
+    @Test
+    @DisplayName("수정에 성공하면 200과 수정된 북마크를 돌려준다")
+    void updateSuccess() throws Exception {
+        BookmarkResponse response = new BookmarkResponse(
+                1L, "수정됨", "https://spring.io/projects", LocalDateTime.now());
+        given(bookmarkService.update(eq(1L), any())).willReturn(response);
+
+        mockMvc.perform(put("/api/bookmarks/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"수정됨\",\"url\":\"https://spring.io/projects\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.title").value("수정됨"));
+    }
+
+    @Test
+    @DisplayName("수정 시 제목이 비어 있으면 400과 VALIDATION_ERROR를 돌려준다")
+    void updateFailsWhenTitleIsBlank() throws Exception {
+        mockMvc.perform(put("/api/bookmarks/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"\",\"url\":\"https://spring.io\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("title"));
+    }
+
+    @Test
+    @DisplayName("없는 id를 수정하면 404와 NOT_FOUND를 돌려준다")
+    void updateNotFound() throws Exception {
+        given(bookmarkService.update(eq(99L), any())).willThrow(new NotFoundException("없음"));
+
+        mockMvc.perform(put("/api/bookmarks/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"수정됨\",\"url\":\"https://spring.io\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 }
