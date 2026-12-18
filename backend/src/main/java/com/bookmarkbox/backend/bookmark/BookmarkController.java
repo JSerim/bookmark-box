@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.awt.print.Book;
 import java.util.List;
 
 @RestController
@@ -30,6 +31,11 @@ public class BookmarkController {
     @GetMapping("/{id}")
     public BookmarkResponse findById(@PathVariable Long id) { // 1번 방식
         return bookmarkService.findById(id);
+    }
+
+    @PutMapping("/{id}")
+    public BookmarkResponse update(@PathVariable Long id, @Valid @RequestBody BookmarkUpdateRequest request) {
+        return bookmarkService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
