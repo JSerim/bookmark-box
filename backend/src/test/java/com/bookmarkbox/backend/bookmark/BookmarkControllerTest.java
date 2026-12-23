@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import com.bookmarkbox.backend.common.PageResponse;
 
 @WebMvcTest(BookmarkController.class)
 class BookmarkControllerTest {
@@ -78,14 +79,26 @@ class BookmarkControllerTest {
     }
 
     @Test
-    @DisplayName("목록 조회에 성공하면 200과 배열을 돌려준다")
-    void findAllSuccess() throws Exception {
-        given(bookmarkService.findAll()).willReturn(List.of(sampleResponse()));
+    @DisplayName("목록 조회에 성공하면 200과 페이지 응답을 돌려준다")
+    void searchSuccess() throws Exception {
+        PageResponse<BookmarkResponse> page =
+                new PageResponse<>(List.of(sampleResponse()), 0, 10, 1, 1);
+        given(bookmarkService.search("spring", 0, 10)).willReturn(page);
 
-        mockMvc.perform(get("/api/bookmarks"))
+        mockMvc.perform(get("/api/bookmarks").param("keyword", "spring"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].title").value("Spring"));
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    @DisplayName("page가 숫자가 아니면 400과 INVALID_PARAMETER를 돌려준다")
+    void searchWithInvalidPage() throws Exception {
+        mockMvc.perform(get("/api/bookmarks").param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_PARAMETER"))
+                .andExpect(jsonPath("$.errors[0].field").value("page"));
     }
 
     @Test
