@@ -3,8 +3,11 @@ package com.bookmarkbox.backend.bookmark;
 import com.bookmarkbox.backend.common.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
+import com.bookmarkbox.backend.common.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
 public class BookmarkService {
@@ -23,10 +26,17 @@ public class BookmarkService {
     }
 
     @Transactional(readOnly = true)
-    public List<BookmarkResponse> findAll() {
-        return bookmarkRepository.findAll().stream()
-                .map(BookmarkResponse::from)
-                .toList();
+    public PageResponse<BookmarkResponse> search(String keyword, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(
+                safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+
+        String trimmed = keyword.trim();
+        Page<BookmarkResponse> result = bookmarkRepository
+                .findByTitleContainingIgnoreCaseOrUrlContainingIgnoreCase(trimmed, trimmed, pageable)
+                .map(BookmarkResponse::from);
+        return PageResponse.from(result);
     }
 
     @Transactional(readOnly = true)

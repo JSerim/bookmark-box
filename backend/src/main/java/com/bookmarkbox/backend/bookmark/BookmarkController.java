@@ -3,6 +3,7 @@ package com.bookmarkbox.backend.bookmark;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import com.bookmarkbox.backend.common.PageResponse;
 
 import java.awt.print.Book;
 import java.util.List;
@@ -24,8 +25,12 @@ public class BookmarkController {
     }
 
     @GetMapping
-    public List<BookmarkResponse> findAll() {
-        return bookmarkService.findAll();
+    public PageResponse<BookmarkResponse> search(
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+        ) {
+        return bookmarkService.search(keyword, page, size);
     }
 
     @GetMapping("/{id}")
