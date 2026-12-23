@@ -7,6 +7,14 @@ export type Bookmark = {
   createdAt: string;
 };
 
+export type PageResponse<T> = {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
 type ApiError = {
   code: string;
   message: string;
@@ -33,8 +41,17 @@ async function request(url: string, init?: RequestInit): Promise<Response> {
   return res;
 }
 
-export async function fetchBookmarks(): Promise<Bookmark[]> {
-  const res = await request(API_URL);
+export async function fetchBookmarks(params: {
+  keyword: string;
+  page: number;
+  size: number;
+}): Promise<PageResponse<Bookmark>> {
+  const query = new URLSearchParams({
+    keyword: params.keyword,
+    page: String(params.page),
+    size: String(params.size),
+  });
+  const res = await request(`${API_URL}?${query}`);
   return res.json();
 }
 
