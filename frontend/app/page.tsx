@@ -7,11 +7,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   createBookmark,
   deleteBookmark,
   fetchBookmarks,
-} from "../lib/bookmarks-api";
+} from "@/lib/bookmarks-api";
 import BookmarkItem from "./bookmark-item";
 
 const PAGE_SIZE = 5;
@@ -68,44 +71,52 @@ export default function Home() {
   const totalPages = Math.max(data?.totalPages ?? 1, 1);
 
   return(
-    <main>
-      <h1>북마크 보관함</h1>
+    <main className="mx-auto max-w-2xl space-y-6 p-6">
+      <h1 className="text-2xl font-bold">북마크 보관함</h1>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="제목"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="https://..."
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-        />
-        <button type="submit" disabled={createMutation.isPending}>
-          등록
-        </button>
-      </form>
-      {createMutation.error && <p>에러: {createMutation.error.message}</p>}
+      <Card>
+        <CardHeader>
+          <CardTitle>북마크 등록</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <form onSubmit={handleSubmit}>
+            <Input
+              type="text"
+              placeholder="제목"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <Input
+              type="text"
+              placeholder="https://..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+            <Button type="submit" disabled={createMutation.isPending}>
+              등록
+            </Button>
+          </form>
+          {createMutation.error && <p className="text-sm text-destructive">에러: {createMutation.error.message}</p>}
+        </CardContent>
+      </Card>
 
-      <form onSubmit={handleSearch}>
-        <input 
+
+      <form onSubmit={handleSearch} className="flex gap-2">
+        <Input 
           type="text"
           placeholder="제목 또는 URL 검색"
           value={keywordInput}
           onChange={(e) => setKeywordInput(e.target.value)}
         />
-        <button type="submit">
+        <Button type="submit" variant="secondary">
           검색
-        </button>
+        </Button>
       </form>
 
-      {bookmarksQuery.isPending && <p>불러오는 중...</p>}
-      {bookmarksQuery.error && <p>에러: {bookmarksQuery.error.message}</p>}
-      {deleteMutation.error && <p>에러: {deleteMutation.error.message}</p>}
-      {data && data.content.length === 0 && <p>결과가 없습니다.</p>}
+      {bookmarksQuery.isPending && (<p className="text-sm text-muted-foreground">불러오는 중...</p>)}
+      {bookmarksQuery.error && (<p className="text-sm text-destructive">에러: {bookmarksQuery.error.message}</p>)}
+      {deleteMutation.error && (<p className="text-sm text-destructive">에러: {deleteMutation.error.message}</p>)}
+      {data && data.content.length === 0 && (<p className="text-sm text-muted-foreground">결과가 없습니다.</p>)}
 
       <ul>
         {data?.content.map((b) => (
@@ -118,16 +129,16 @@ export default function Home() {
         ))}
       </ul>
 
-      <div>
-        <button onClick={() => setPage(page - 1)} disabled={page === 0}>
+      <div className="flex items-center justify-center gap-4">
+        <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page === 0}>
           이전
-        </button>
-        <span>
+        </Button>
+        <span className="text-sm">
           {page + 1} / {totalPages}
         </span>
-        <button onClick={() => setPage(page + 1)} disabled={page + 1 >= totalPages}>
+        <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page + 1 >= totalPages}>
           다음
-        </button>
+        </Button>
       </div>
     </main>
   )
