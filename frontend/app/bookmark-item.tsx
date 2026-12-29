@@ -2,7 +2,9 @@
 
 import { SyntheticEvent, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type Bookmark, updateBookmark } from "../lib/bookmarks-api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { type Bookmark, updateBookmark } from "@/lib/bookmarks-api";
 
 type Props = {
   bookmark: Bookmark;
@@ -38,41 +40,46 @@ export default function BookmarkItem({ bookmark, onDelete, isDeleting }: Props) 
 
   if(isEditing) {
     return (
-      <li>
-        <form onSubmit={handleSave}>
-          <input
+      <li className="rounded-md border p-3">
+        <form onSubmit={handleSave} className="flex gap-2">
+          <Input
             type="text"
             placeholder="제목"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <input
+          <Input
             type="text"
             placeholder="https://..."
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
-          <button type="submit" disabled={updateMutation.isPending}>
+          <Button type="submit" size="sm" disabled={updateMutation.isPending}>
             저장
-          </button>
-          <button type="button" onClick={() => setIsEditing(false)}>
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setIsEditing(false)}>
             취소
-          </button>
+          </Button>
         </form>
-        {updateMutation.error && <p>에러: {updateMutation.error.message}</p>}
+        {updateMutation.error && (<p className="mt-2 text-sm text-destructive">에러: {updateMutation.error.message}</p>)}
       </li>
     );
   }
 
   return (
-    <li>
-      <a href={bookmark.url}>{bookmark.title}</a>
-      <button onClick={startEdit}>
-        수정
-      </button>
-      <button onClick={() => onDelete(bookmark.id)} disabled={isDeleting}>
-        삭제
-      </button>
+    <li className="flex items-center justify-between gap-2 rounded-md border p-3">
+      <div className="min-w-0">
+        <a href={bookmark.url} className="block truncate font-medium hover:underline">{bookmark.title}</a>
+        <p className="truncate text-sm text-muted-foreground">{bookmark.url}</p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <Button variant="outline" size="sm" onClick={startEdit}>
+          수정
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => onDelete(bookmark.id)} disabled={isDeleting}>
+          삭제
+        </Button>
+      </div>
     </li>
   );
 }
